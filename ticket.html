@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>segundas la lucero - Tickets</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      padding-top: 10px;
+      margin: 0;
+      overflow-x: hidden;
+    }
+
+    .container {
+      background: white;
+      width: 75px;
+      padding: 4px;
+      border-radius: 4px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 5px;
+    }
+
+    p {
+      text-align: center;
+      color: gray;
+    }
+
+    label {
+      font-weight: bold;
+      display: block;
+      margin-top: 4px;
+    }
+
+    input {
+      width: 100%;
+      padding: 2px;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+      margin-top: 5px;
+      box-sizing: border-box;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 5px;
+      padding: 4px;
+      background: black;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 6px;
+      cursor: pointer;
+    }
+
+    .ticket {
+      margin-top: 25px;
+      border-top: 2px dashed #999;
+      padding-top: 20px;
+    }
+
+    .total {
+      font-size: 6px;
+      font-weight: bold;
+      margin-top: 4px;
+    }
+
+    @media print {
+      @page {
+        size: 58mm auto;
+        margin: 0;
+      }
+      body {
+        background: white;
+      }
+
+      .container {
+        box-shadow: none;
+        border: none;
+      }
+
+      button, .formulario {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1 style="font-size:8px;">KIKIN STORE</h1>
+  <p>Segundas La Lucero</p>
+
+  <div class="formulario">
+    <label>Cliente</label>
+    <input type="text" id="cliente" placeholder="Nombre del cliente">
+
+    <div id="productosContainer">
+      <div class="producto-item" style="margin-bottom:15px;">
+        <label>Producto</label>
+        <input type="text" class="producto" placeholder="Producto">
+
+        <label>Cantidad</label>
+        <input type="number" class="cantidad" value="1">
+
+        <label>Precio</label>
+        <input type="number" class="precio" value="0">
+      </div>
+    </div>
+
+    <button type="button" onclick="agregarProducto()">Agregar otro producto</button>
+
+    <button type="button" onclick="generarTicket()">Generar Ticket</button>
+    <button type="button" onclick="window.print()">Imprimir Ticket</button>
+  </div>
+
+  <div class="ticket">
+    <h2 style="font-size:7px; text-align:center;">TICKET DE COMPRA</h2>
+    <p><strong>Fecha:</strong> <span id="fecha"></span></p>
+    <p><strong>Cliente:</strong> <span id="ticketCliente">-</span></p>
+    <div id="ticketProductos"></div>
+    <p><strong>Folio:</strong> TK-<span id="folio"></span></p>
+
+    <div class="total">
+      TOTAL: $<span id="ticketTotal">0</span> MXN
+    </div>
+
+    <p style="margin-top:20px;">¡Gracias por tu compra!</p>
+  </div>
+</div>
+
+<script>
+  document.getElementById('fecha').innerText = new Date().toLocaleString();
+  document.getElementById('folio').innerText = Math.floor(Math.random() * 90000) + 10000;
+
+  function agregarProducto() {
+    let container = document.getElementById('productosContainer');
+
+    let div = document.createElement('div');
+    div.classList.add('producto-item');
+    div.innerHTML = `
+      <hr>
+      <label>Producto</label>
+      <input type="text" class="producto" placeholder="Producto">
+
+      <label>Cantidad</label>
+      <input type="number" class="cantidad" value="1">
+
+      <label>Precio</label>
+      <input type="number" class="precio" value="0">
+    `;
+
+    container.appendChild(div);
+  }
+
+  function generarTicket() {
+    let cliente = document.getElementById('cliente').value;
+
+    document.getElementById('ticketCliente').innerText = cliente;
+
+    let productos = document.querySelectorAll('.producto');
+    let cantidades = document.querySelectorAll('.cantidad');
+    let precios = document.querySelectorAll('.precio');
+
+    let ticketHTML = '';
+    let total = 0;
+
+    for (let i = 0; i < productos.length; i++) {
+      let nombre = productos[i].value;
+      let cantidad = parseFloat(cantidades[i].value);
+      let precio = parseFloat(precios[i].value);
+      let subtotal = cantidad * precio;
+
+      total += subtotal;
+
+      ticketHTML += `
+        <p><strong>Producto:</strong> ${nombre}</p>
+        <p><strong>Cantidad:</strong> ${cantidad}</p>
+        <p><strong>Precio:</strong> $${precio}</p>
+        <p><strong>Subtotal:</strong> $${subtotal}</p>
+        <hr>
+      `;
+    }
+
+    document.getElementById('ticketProductos').innerHTML = ticketHTML;
+    document.getElementById('ticketTotal').innerText = total;
+  }
+</script>
+
+</body>
+</html>
